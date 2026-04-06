@@ -1,15 +1,58 @@
-(function () {
+function initDigitalCloset() {
   const heightRange = document.getElementById("height-range");
   const heightValue = document.getElementById("height-value");
-  if (heightRange && heightValue) {
-    const syncHeight = () => {
+  const bodyType = document.getElementById("body-type");
+  const avatarContainer = document.getElementById("avatar-container");
+
+  function applyFittingRoom() {
+    if (heightRange && heightValue) {
       const v = heightRange.value;
       heightValue.textContent = v;
       heightRange.setAttribute("aria-valuenow", v);
-    };
-    heightRange.addEventListener("input", syncHeight);
-    syncHeight();
+    }
+
+    if (!avatarContainer || !heightRange || !bodyType) return;
+
+    const h = Number.parseInt(heightRange.value, 10);
+    const minH = Number(heightRange.min) || 150;
+    const maxH = Number(heightRange.max) || 180;
+    const tRaw = maxH > minH ? (h - minH) / (maxH - minH) : 0.5;
+    const t = Number.isFinite(tRaw) ? Math.min(1, Math.max(0, tRaw)) : 0.5;
+    const heightScale = 0.72 + t * 0.56;
+
+    const type = bodyType.value;
+    let sx = 1;
+    let sy = 1;
+    if (type === "petite") {
+      sx = 0.86;
+      sy = 0.88;
+    } else if (type === "tall") {
+      sx = 0.92;
+      sy = 1.12;
+    } else if (type === "curvy") {
+      sx = 1.14;
+      sy = 1.05;
+    }
+
+    let scaleX = heightScale * sx;
+    let scaleY = heightScale * sy;
+    if (!Number.isFinite(scaleX) || !Number.isFinite(scaleY)) {
+      scaleX = 1;
+      scaleY = 1;
+    }
+
+    avatarContainer.style.transform = `scale(${scaleX}, ${scaleY})`;
   }
+
+  if (heightRange) {
+    heightRange.addEventListener("input", applyFittingRoom);
+    heightRange.addEventListener("change", applyFittingRoom);
+  }
+  if (bodyType) {
+    bodyType.addEventListener("change", applyFittingRoom);
+    bodyType.addEventListener("input", applyFittingRoom);
+  }
+  applyFittingRoom();
 
   const form = document.getElementById("upload-form");
   const fileInput = document.getElementById("clothing-file");
@@ -57,19 +100,23 @@
       card.classList.add("selected");
     });
 
-    grid.insertBefore(card, emptyMsg);
+    if (grid && emptyMsg) {
+      grid.insertBefore(card, emptyMsg);
+    }
   }
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const file = fileInput.files?.[0];
-    const category = categorySelect.value;
-    if (!file || !category) return;
+  if (form && fileInput && categorySelect) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = fileInput.files?.[0];
+      const category = categorySelect.value;
+      if (!file || !category) return;
 
-    const url = URL.createObjectURL(file);
-    addClothingCard(url, category);
-    form.reset();
-  });
+      const url = URL.createObjectURL(file);
+      addClothingCard(url, category);
+      form.reset();
+    });
+  }
 
   document.querySelectorAll(".slot-drop").forEach((slot) => {
     const placeholder = document.createElement("span");
@@ -108,4 +155,10 @@
       }
     });
   });
-})();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initDigitalCloset);
+} else {
+  initDigitalCloset();
+}

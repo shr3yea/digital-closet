@@ -36,6 +36,7 @@ body {
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow);
+  background-color:#7b6c5d;
 }
 
 .site-header h1 {
@@ -285,14 +286,15 @@ select {
 }
 
 .fitting-room-stage {
-  min-height: 200px;
+  min-height: 320px;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: center;
-  padding: 1rem;
+  padding: 1.5rem 1rem;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 10px;
+  overflow: visible;
 }
 
 .avatar-container {
@@ -300,6 +302,9 @@ select {
   display: inline-block;
   max-width: min(280px, 100%);
   line-height: 0;
+  transform-origin: center bottom;
+  transition: transform 0.2s ease-out;
+  will-change: transform;
 }
 
 .avatar-base-img {
